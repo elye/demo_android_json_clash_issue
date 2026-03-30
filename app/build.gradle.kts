@@ -43,7 +43,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.mux.player.android.sdk) {
-        exclude(group = "org.json", module = "json")
+//        exclude(group = "org.json", module = "json")
     }
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

@@ -102,15 +102,31 @@ This effectively tells R8 to leave `org.json` untouched. The duplicate classes p
 
 ---
 
-## Summary
+## Summary & Risk Assessment
 
-| # | Approach | Where to change | Trade-off |
+| # | Approach | Where to change | Risk level |
 |---|---|---|---|
-| 1 | Raise `targetSdk` to 36 | `app/build.gradle.kts` | Requires testing the app against API 36 behavioural changes |
-| 2 | Exclude `org.json:json` | `app/build.gradle.kts` (dependency block) | If MUX ever uses a `org.json` API not in the framework, it would break (unlikely) |
-| 3 | ProGuard keep rule | `app/proguard-rules.pro` | Slightly increases APK size by retaining all `org.json` classes unoptimised |
+| 1 | Raise `targetSdk` to 36 | `app/build.gradle.kts` | ⚠️ **Medium** |
+| 2 | Exclude `org.json:json` | `app/build.gradle.kts` | 🟢 **Low** |
+| 3 | ProGuard keep rule | `app/proguard-rules.pro` | ⚠️ **Medium** |
 
-Choose the approach that best fits your project constraints. For most apps, **option 2 (exclude)** is the simplest and most targeted fix.
+### Risk Details
+
+**Option 1 — Raise `targetSdk` to 36** (⚠️ Medium Risk)
+
+Changing `targetSdk` is an **app-wide** change. Each new target SDK level introduces behavioural changes enforced by the OS — new permission requirements, stricter background restrictions, storage policy changes, etc. This means a full regression test of the **entire app** is required, not just the `org.json` usage. The `org.json` conflict is only resolved as a side-effect of a much broader change.
+
+**Option 2 — Exclude `org.json:json`** (🟢 Low Risk)
+
+The Android framework's `org.json` is a subset of the standalone Maven library. If a future version of the MUX SDK starts using a method that exists in the Maven artifact but **not** in the framework version, the app would crash at runtime. In practice this is unlikely — the MUX SDK only uses standard APIs (`JSONObject`, `JSONArray`, etc.) that have been in the framework since API 1.
+
+**Option 3 — ProGuard keep rule** (⚠️ Medium Risk)
+
+This is a **workaround**, not a root-cause fix. The duplicate classes still exist on the classpath; R8 is simply told to leave them alone. In edge cases, the dexer may still encounter conflicts if the two copies have incompatible method signatures. Additionally, all `org.json` classes are kept unoptimised, which slightly increases APK size and skips any security/performance optimisations R8 would normally apply to that code.
+
+---
+
+**Recommendation:** For most apps, **option 2 (exclude)** is the simplest, most targeted, and lowest-risk fix.
 
 ---
 
@@ -127,5 +143,7 @@ jsonObject.getBoolean("isNewUser")
 ```
 
 Use `getBoolean()` when the JSON value is a boolean, `getInt()` when it is an integer, and so on. This avoids unnecessary type conversions and makes the intent of the code clearer.
+
+
 
 
