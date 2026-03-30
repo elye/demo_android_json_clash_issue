@@ -9,10 +9,9 @@ appcompat = "1.7.1"
 material = "1.13.0"
 activity = "1.13.0"
 constraintlayout = "2.2.1"
-muxPlayerAndroidSdk = "1.5.2"
+muxPlayerAndroidSdk = "1.5.3"
 
 [libraries]
-android-sdk = { module = "com.mux.player:android-sdk", version.ref = "androidSdk" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
